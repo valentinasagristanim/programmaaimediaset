@@ -13,8 +13,9 @@ update this file.
 ## Cos'è
 Pagina web statica con l'agenda del Workshop di Intelligenza Artificiale Generativa di Mediaset
 (Cologno Monzese, 18 settembre 2025): sessioni, durate, relatori e link alla guida "Prompting
-efficace" in PDF. Serve ai partecipanti dell'evento. Non ha backend, login né dati degli utenti.
-Stack: un solo file HTML con CSS incorporato, nessuna build e nessuna dipendenza da installare.
+efficace" in PDF. Un secondo tab offre il gioco Snake. Serve ai partecipanti dell'evento. Non ha
+backend, login né dati degli utenti.
+Stack: un solo file HTML con CSS e JavaScript incorporati, nessuna build e nessuna dipendenza da installare.
 
 ## Struttura
 | Percorso | Contenuto |
@@ -22,6 +23,7 @@ Stack: un solo file HTML con CSS incorporato, nessuna build e nessuna dipendenza
 | `index.html` | L'intera pagina: stili, intestazione, agenda e footer |
 | `tests/smoke.test.mjs` | Smoke test della pagina con il test runner di Node (`node --test`) |
 | `tests/deploy-workflow.test.mjs` | Controlli sul workflow di pubblicazione |
+| `tests/snake-tab.test.mjs` | Controlli sui tab Agenda e Snake |
 | `.github/workflows/deploy-pages.yml` | Test a ogni PR e pubblicazione su GitHub Pages dopo il merge su `main` |
 | `.media-foundry/project.yml` | Configurazione di MediaFoundry |
 | `docs/wiki-sync/` | Questa mappa e l'indice delle regole di business |
@@ -30,6 +32,8 @@ Stack: un solo file HTML con CSS incorporato, nessuna build e nessuna dipendenza
 ## Pezzi chiave
 - Agenda: un blocco `section.agenda-item` per sessione in `index.html`, con titolo, durata, relatore e logo.
 - Footer: link di download della guida "Prompting efficace" in `index.html`.
+- Tab: barra `nav.tabs` con i pannelli `panel-agenda` e `panel-snake`; l'indirizzo con `#snake` apre il gioco.
+- Snake: script in fondo a `index.html`, disegno su `canvas`; tastiera (frecce, WASD, spazio), swipe e tasti touch; il record resta nel `localStorage` del browser di chi gioca.
 
 ## Integrazioni
 | Sistema | Tipo | Uso |
@@ -44,7 +48,7 @@ Stack: un solo file HTML con CSS incorporato, nessuna build e nessuna dipendenza
 ## Architettura
 Template `free`: nessun template del catalogo si applica. Architettura reale: un documento HTML
 autosufficiente servito come file statico. Stili in un blocco `<style>` nella pagina; risorse
-grafiche e PDF ospitati fuori dal repo. Nessun JavaScript applicativo.
+grafiche e PDF ospitati fuori dal repo. Un solo blocco `<script>` per i tab e il gioco, senza librerie.
 Nessuna decisione architetturale registrata (non esistono ADR).
 
 Pubblicazione: il workflow `.github/workflows/deploy-pages.yml` esegue `node --test` e, solo su
@@ -66,6 +70,7 @@ Nessun documento oltre a questa mappa. Non c'è README.
 
 ## Glossario
 - Agenda: l'elenco delle sessioni del workshop con durata e relatore.
+- Snake: il gioco del serpente che mangia i punti e si allunga, nel secondo tab.
 
 ## Debito e problemi noti
 Manca il README; le risorse dipendono da servizi esterni senza controllo di integrità. Dettaglio in
