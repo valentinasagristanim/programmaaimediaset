@@ -33,8 +33,8 @@ controllo del team le risorse oggi ospitate su un bucket esterno (TD-2).
   · Categoria: infrastruttura
   · Gravità: media
   · Dove: repository (manca `.github/workflows/`)
-  · Raccomandazione: aggiungere un workflow GitHub Actions che esegua `node --test` a ogni PR e pubblichi la pagina dopo il merge su `main`
-  · Stato: aperto
+  · Raccomandazione: aggiungere un workflow GitHub Actions che esegua `node --test` a ogni PR e pubblichi la pagina dopo il merge su `main` (fatto il 2026-12-18 con `.github/workflows/deploy-pages.yml`, task deploy-pages)
+  · Stato: risolto
 
 - **TD-2 · Loghi e guida PDF sono ospitati su un bucket S3 esterno al repo, senza un responsabile documentato.**
   · Categoria: infrastruttura

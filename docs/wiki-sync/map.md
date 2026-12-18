@@ -21,6 +21,8 @@ Stack: un solo file HTML con CSS incorporato, nessuna build e nessuna dipendenza
 |---|---|
 | `index.html` | L'intera pagina: stili, intestazione, agenda e footer |
 | `tests/smoke.test.mjs` | Smoke test della pagina con il test runner di Node (`node --test`) |
+| `tests/deploy-workflow.test.mjs` | Controlli sul workflow di pubblicazione |
+| `.github/workflows/deploy-pages.yml` | Test a ogni PR e pubblicazione su GitHub Pages dopo il merge su `main` |
 | `.media-foundry/project.yml` | Configurazione di MediaFoundry |
 | `docs/wiki-sync/` | Questa mappa e l'indice delle regole di business |
 | `docs/technical-debt.md` | Debito tecnico e rilievi di sicurezza |
@@ -35,6 +37,7 @@ Stack: un solo file HTML con CSS incorporato, nessuna build e nessuna dipendenza
 | Bucket S3 esterno | File statici via HTTPS | Loghi dei relatori e PDF della guida, referenziati da `index.html` |
 | Google Fonts | Foglio di stile via HTTPS | Font Inter |
 | cdnjs (Font Awesome 6.5) | Foglio di stile via HTTPS | Icone dell'agenda |
+| GitHub Pages | Hosting statico, pubblicato da GitHub Actions | Pubblicazione del sito (solo `index.html`) |
 
 <!-- question: chi gestisce il bucket S3 con loghi e PDF, e per quanto tempo resterà online? -->
 
@@ -44,7 +47,11 @@ autosufficiente servito come file statico. Stili in un blocco `<style>` nella pa
 grafiche e PDF ospitati fuori dal repo. Nessun JavaScript applicativo.
 Nessuna decisione architetturale registrata (non esistono ADR).
 
-<!-- question: la pagina è pubblicata con GitHub Pages? La storia dei commit mostra un CNAME creato e poi rimosso: quale dominio usa oggi? -->
+Pubblicazione: il workflow `.github/workflows/deploy-pages.yml` esegue `node --test` e, solo su
+`main`, copia `index.html` in un artefatto e lo pubblica su GitHub Pages. Nelle impostazioni del repo
+la sorgente di Pages deve essere "GitHub Actions".
+
+<!-- question: la storia dei commit mostra un CNAME creato e poi rimosso: serve un dominio personalizzato? -->
 
 ## Aree delicate
 Nessuna (`sensitive_paths` vuoto). L'unica attenzione: i link verso il bucket S3 esterno, che se
@@ -67,3 +74,4 @@ Manca il README; le risorse dipendono da servizi esterni senza controllo di inte
 ## Primi passi
 - Aprire `index.html` nel browser: non serve nessun server.
 - Test: `node --test` dalla radice del repo (Node 20 o successivo).
+- Pubblicazione: il merge su `main` pubblica il sito; si può rilanciare a mano da *Actions → Deploy to GitHub Pages*.
