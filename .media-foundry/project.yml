@@ -1,0 +1,49 @@
+# .media-foundry/project.yml — MediaFoundry configuration for this repo.
+# Kept by the team. Validate it with: node <mf skill>/scripts/mf.mjs validate
+# Format: a subset of YAML (maps, lists, texts, numbers, true/false). If a value contains ": " or
+# starts with a special character, quote it.
+
+schema: 1
+
+# Architecture template chosen in setup ("<id>@<version>") or "free" if it follows none.
+# Static single page (index.html), no build: see docs/wiki-sync/map.md → Architettura.
+architecture: free
+
+# Known and accepted deviations from the template: the reviewer does not flag them again.
+accepted_deviations: []
+
+# production | poc. In a POC the flow reduces ceremony and tests are optional (declared).
+maturity: poc
+
+# Autonomy ceiling of the repo: L0 assisted · L1 supervised · L2 autonomous up to PR · L3 unattended.
+autonomy: L1
+
+# Language of the content MediaFoundry writes in this repo: en | es | it.
+language: it
+
+# Guide PR size (changed lines). Above it, the flow proposes splitting the delivery.
+pr_size_hint: 400
+
+# Commands the agent must pass before delivering. At least build or test is required.
+# No build: the page is published as it is. The smoke tests use only the Node test runner (Node 20+).
+verify:
+  test: "node --test"
+
+# Test required per kind of task (these are the defaults).
+tests:
+  bugfix: repro-required
+  feature: from-acceptance-criteria
+  refactor: characterization
+  poc: optional
+
+# Paths whose change adds a human gate and a security review.
+sensitive_paths: []
+
+# Business areas: path prefixes where a change usually changes behaviour.
+# None: the repo has no business logic, only the event page.
+business_paths: []
+
+integrations:
+  tracker: none
+  repo: github
+  docs: repo
