@@ -171,6 +171,170 @@
     .download-link:hover {
       text-decoration: underline;
     }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Tab */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: .5rem;
+      background: var(--accent);
+      padding: 0 1rem;
+      border-bottom: 1px solid #333;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #aaa;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: .9rem 1.2rem;
+      cursor: pointer;
+      transition: color .2s ease, border-color .2s ease;
+    }
+
+    .tab:hover {
+      color: var(--light);
+    }
+
+    .tab[aria-selected="true"] {
+      color: var(--light);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    /* Snake */
+    .game {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .game-bar {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 480px;
+      font-weight: 600;
+    }
+
+    .game-bar strong {
+      color: var(--primary);
+      font-size: 1.25rem;
+      margin-left: .35rem;
+    }
+
+    .board {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    #snake-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      background: #111;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .4);
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1.5rem;
+      text-align: center;
+      background: rgba(29, 29, 27, .82);
+      border-radius: 12px;
+    }
+
+    .overlay p {
+      font-size: 1.15rem;
+      font-weight: 600;
+      max-width: 22rem;
+    }
+
+    .game-btn {
+      background: var(--primary);
+      color: var(--dark);
+      border: none;
+      border-radius: 999px;
+      padding: .7rem 2rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s ease;
+    }
+
+    .game-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .game-btn:focus-visible,
+    .dpad button:focus-visible {
+      outline: 2px solid var(--light);
+      outline-offset: 3px;
+    }
+
+    .game-help {
+      color: #999;
+      font-size: .9rem;
+      text-align: center;
+      max-width: 480px;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      grid-template-rows: repeat(2, 64px);
+      gap: .5rem;
+    }
+
+    .dpad button {
+      background: var(--accent);
+      color: var(--primary);
+      border: 1px solid #3a3a3a;
+      border-radius: 12px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .dpad button:active {
+      background: #333;
+    }
+
+    .dpad [data-dir="up"] { grid-column: 2; grid-row: 1; }
+    .dpad [data-dir="left"] { grid-column: 1; grid-row: 2; }
+    .dpad [data-dir="down"] { grid-column: 2; grid-row: 2; }
+    .dpad [data-dir="right"] { grid-column: 3; grid-row: 2; }
+
+    @media (hover: hover) and (pointer: fine) and (min-width: 641px) {
+      .dpad {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -182,7 +346,18 @@
   <p>Sala Camana, ore 9:45</p>
 </header>
 
+<nav class="tabs" role="tablist" aria-label="Sezioni del sito">
+  <button class="tab" role="tab" id="tab-agenda" aria-controls="panel-agenda" aria-selected="true">
+    <i class="fas fa-calendar-days" aria-hidden="true"></i> Agenda
+  </button>
+  <button class="tab" role="tab" id="tab-snake" aria-controls="panel-snake" aria-selected="false" tabindex="-1">
+    <i class="fas fa-gamepad" aria-hidden="true"></i> Snake
+  </button>
+</nav>
+
 <main>
+
+<div id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda">
 
   <section class="agenda-item">
     <div class="icon"><i class="fas fa-handshake"></i></div>
@@ -264,12 +439,328 @@
     </div>
   </section>
 
+</div>
+
+<div id="panel-snake" role="tabpanel" aria-labelledby="tab-snake" hidden>
+  <section class="game">
+    <div class="game-bar" aria-live="polite">
+      <span>Punteggio<strong id="snake-score">0</strong></span>
+      <span>Record<strong id="snake-best">0</strong></span>
+    </div>
+
+    <div class="board">
+      <canvas id="snake-canvas" role="img" aria-label="Campo di gioco Snake"></canvas>
+      <div class="overlay" id="snake-overlay">
+        <p id="snake-msg">Mangia i punti azzurri e non mordere la coda.</p>
+        <button class="game-btn" id="snake-start" type="button">Gioca</button>
+      </div>
+    </div>
+
+    <div class="dpad" aria-label="Comandi direzione">
+      <button type="button" data-dir="up" aria-label="Su"><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
+      <button type="button" data-dir="left" aria-label="Sinistra"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+      <button type="button" data-dir="down" aria-label="Giù"><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+      <button type="button" data-dir="right" aria-label="Destra"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+
+    <p class="game-help">Frecce o WASD per muoverti, barra spaziatrice per la pausa. Da telefono scorri il dito sul campo o usa i tasti.</p>
+  </section>
+</div>
+
 </main>
 
 <footer>
   <a href="https://aiworkshopmediaset.s3.amazonaws.com/esploriamo_il_mondo_dei_prompt.pdf" class="download-link" download>Scarica la guida “Prompting efficace”</a><br>
   &copy; 2025 Mediaset – Direzione Tecnologie<br>
 </footer>
+
+<script>
+(function () {
+  /* ---------- Snake ---------- */
+  var N = 20;                 // celle per lato
+  var SIZE = 480;             // dimensione logica del campo
+  var CELL = SIZE / N;
+
+  var canvas = document.getElementById('snake-canvas');
+  var ctx = canvas.getContext('2d');
+  var dpr = window.devicePixelRatio || 1;
+  canvas.width = SIZE * dpr;
+  canvas.height = SIZE * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  var panel = document.getElementById('panel-snake');
+  var overlay = document.getElementById('snake-overlay');
+  var msgEl = document.getElementById('snake-msg');
+  var startBtn = document.getElementById('snake-start');
+  var scoreEl = document.getElementById('snake-score');
+  var bestEl = document.getElementById('snake-best');
+
+  var DIRS = {
+    up: { x: 0, y: -1 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 }
+  };
+
+  var snake, dir, queue, food, score, timer = null;
+  var state = 'idle';         // idle | running | paused | over
+  var best = loadBest();
+
+  function loadBest() {
+    try { return parseInt(localStorage.getItem('snake-best'), 10) || 0; } catch (e) { return 0; }
+  }
+  function saveBest() {
+    try { localStorage.setItem('snake-best', String(best)); } catch (e) { /* storage non disponibile */ }
+  }
+
+  function reset() {
+    snake = [{ x: 9, y: 10 }, { x: 8, y: 10 }, { x: 7, y: 10 }];
+    dir = DIRS.right;
+    queue = [];
+    score = 0;
+    placeFood();
+    updateScore();
+  }
+
+  function occupied(x, y) {
+    for (var i = 0; i < snake.length; i++) {
+      if (snake[i].x === x && snake[i].y === y) return true;
+    }
+    return false;
+  }
+
+  function placeFood() {
+    var free = [];
+    for (var x = 0; x < N; x++) {
+      for (var y = 0; y < N; y++) {
+        if (!occupied(x, y)) free.push({ x: x, y: y });
+      }
+    }
+    food = free.length ? free[Math.floor(Math.random() * free.length)] : null;
+  }
+
+  function updateScore() {
+    scoreEl.textContent = score;
+    bestEl.textContent = best;
+  }
+
+  function speed() {
+    return Math.max(65, 140 - score * 3);   // accelera a ogni boccone
+  }
+
+  function step() {
+    if (queue.length) dir = queue.shift();
+    var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    var eating = food && head.x === food.x && head.y === food.y;
+    var body = eating ? snake : snake.slice(0, -1);   // la coda si sposta se non mangia
+
+    var hitWall = head.x < 0 || head.y < 0 || head.x >= N || head.y >= N;
+    var hitSelf = body.some(function (s) { return s.x === head.x && s.y === head.y; });
+    if (hitWall || hitSelf) return end(false);
+
+    snake.unshift(head);
+    if (eating) {
+      score++;
+      updateScore();
+      placeFood();
+      if (!food) return end(true);
+    } else {
+      snake.pop();
+    }
+    draw(false);
+    timer = setTimeout(step, speed());
+  }
+
+  function start() {
+    clearTimeout(timer);
+    reset();
+    state = 'running';
+    overlay.hidden = true;
+    draw(false);
+    timer = setTimeout(step, speed());
+  }
+
+  function pause() {
+    if (state !== 'running') return;
+    state = 'paused';
+    clearTimeout(timer);
+    showOverlay('In pausa', 'Riprendi');
+  }
+
+  function resume() {
+    if (state !== 'paused') return;
+    state = 'running';
+    overlay.hidden = true;
+    timer = setTimeout(step, speed());
+  }
+
+  function end(won) {
+    state = 'over';
+    clearTimeout(timer);
+    var record = score > best;
+    if (record) { best = score; saveBest(); }
+    updateScore();
+    draw(!won);
+    var text = won ? 'Hai riempito il campo! Punteggio: ' + score
+      : record ? 'Nuovo record: ' + score + '!'
+      : 'Game over. Punteggio: ' + score;
+    showOverlay(text, 'Riprova');
+  }
+
+  function showOverlay(text, label) {
+    msgEl.textContent = text;
+    startBtn.textContent = label;
+    overlay.hidden = false;
+    if (!panel.hidden) startBtn.focus();
+  }
+
+  function turn(name) {
+    var d = DIRS[name];
+    if (!d) return;
+    if (state === 'idle' || state === 'over') start();
+    else if (state === 'paused') resume();
+    var last = queue.length ? queue[queue.length - 1] : dir;
+    if ((d.x === -last.x && d.y === -last.y) || (d.x === last.x && d.y === last.y)) return;
+    if (queue.length < 3) queue.push(d);
+  }
+
+  function togglePause() {
+    if (state === 'running') pause();
+    else if (state === 'paused') resume();
+    else start();
+  }
+
+  /* ---------- Disegno ---------- */
+  function rounded(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else ctx.rect(x, y, w, h);
+    ctx.fill();
+  }
+
+  function draw(dead) {
+    ctx.fillStyle = '#111';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    ctx.fillStyle = '#1f1f1f';
+    for (var gx = 0; gx < N; gx++) {
+      for (var gy = 0; gy < N; gy++) {
+        ctx.fillRect(gx * CELL + CELL / 2 - 1, gy * CELL + CELL / 2 - 1, 2, 2);
+      }
+    }
+
+    if (food) {
+      ctx.save();
+      ctx.shadowColor = '#00ADEF';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#00ADEF';
+      ctx.beginPath();
+      ctx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (var i = snake.length - 1; i >= 0; i--) {
+      var s = snake[i];
+      if (i === 0) {
+        ctx.fillStyle = dead ? '#ff5a5a' : '#00ADEF';
+      } else {
+        var alpha = 1 - (i / snake.length) * 0.55;
+        ctx.fillStyle = 'rgba(255,255,255,' + alpha.toFixed(2) + ')';
+      }
+      rounded(s.x * CELL + 2, s.y * CELL + 2, CELL - 4, CELL - 4, 6);
+    }
+  }
+
+  /* ---------- Comandi ---------- */
+  var KEYS = {
+    ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    w: 'up', s: 'down', a: 'left', d: 'right',
+    W: 'up', S: 'down', A: 'left', D: 'right'
+  };
+
+  document.addEventListener('keydown', function (e) {
+    if (panel.hidden) return;
+    var t = e.target;
+    if (t.classList && t.classList.contains('tab')) return;          // le frecce sui tab cambiano sezione
+    if (t.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; // click nativo
+    if (KEYS[e.key]) {
+      e.preventDefault();
+      turn(KEYS[e.key]);
+    } else if (e.key === ' ' || e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      if (e.key === 'Escape') pause(); else togglePause();
+    }
+  });
+
+  startBtn.addEventListener('click', function () {
+    if (state === 'paused') resume(); else start();
+  });
+
+  document.querySelectorAll('.dpad button').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      turn(b.getAttribute('data-dir'));
+    });
+  });
+
+  var touchStart = null;
+  canvas.addEventListener('touchstart', function (e) {
+    var t = e.changedTouches[0];
+    touchStart = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  canvas.addEventListener('touchend', function (e) {
+    if (!touchStart) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - touchStart.x;
+    var dy = t.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 'right' : 'left');
+    else turn(dy > 0 ? 'down' : 'up');
+  }, { passive: true });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pause();
+  });
+
+  /* ---------- Tab ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+
+  function selectTab(tab, focusTab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focusTab) tab.focus();
+    var name = tab.id.replace('tab-', '');
+    try {
+      history.replaceState(null, '', name === 'agenda' ? location.pathname + location.search : '#' + name);
+    } catch (e) { /* es. file:// in alcuni browser */ }
+    if (name !== 'snake') pause();
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () {
+      selectTab(tab, false);
+      if (tab.id === 'tab-snake' && !overlay.hidden) startBtn.focus();
+    });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      selectTab(next, true);
+    });
+  });
+
+  /* ---------- Avvio ---------- */
+  reset();
+  draw(false);
+  if (location.hash === '#snake') selectTab(document.getElementById('tab-snake'), false);
+})();
+</script>
 
 </body>
 </html>
